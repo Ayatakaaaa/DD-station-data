@@ -1,1 +1,125 @@
 
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DD STATION｜管理画面</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  min-height: 100vh;
+  background: #FFF8F0;
+  font-family: sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #444;
+}
+.box {
+  background: white;
+  width: 100%;
+  max-width: 380px;
+  padding: 30px 24px;
+  border-radius: 18px;
+  text-align: center;
+}
+h1 { color: #E88B45; margin-bottom: 8px; }
+p { color: #888; font-size: 14px; }
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #E88B45;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+#message { margin-top: 16px; }
+#admin { display: none; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div id="login">
+    <h1>DD STATION</h1>
+    <p>ADMIN LOGIN</p>
+    <input id="email" type="email" placeholder="メールアドレス">
+    <input id="password" type="password" placeholder="パスワード">
+    <button onclick="login()">ログイン</button>
+    <p id="message"></p>
+  </div>
+
+  <div id="admin">
+    <h1>管理画面</h1>
+    <p>ログイン成功！</p>
+    <p>DD STATIONの管理者として認証されました。</p>
+    <button onclick="logout()">ログアウト</button>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://rodxbbsibwubrinhjsmt.supabase.co";
+const SUPABASE_KEY = "ここに公開用キーを入れる";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login() {
+  const message = document.getElementById("message");
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  message.textContent = "確認中...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = "ログインできませんでした。入力を確認してね。";
+    return;
+  }
+
+  const { data: admin, error: adminError } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    await db.auth.signOut();
+    message.textContent = "管理者として登録されていません。";
+    return;
+  }
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("admin").style.display = "block";
+}
+
+async function logout() {
+  await db.auth.signOut();
+  location.reload();
+}
+</script>
+
+</body>
+</html>
