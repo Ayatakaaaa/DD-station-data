@@ -159,32 +159,62 @@ footer {
   DD STATION · FAN DATABASE
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const videos = [
-  {
-    title: "DDのわちゃわちゃ配信",
-    type: "regular",
-    label: "通常回",
-    member: "メンバー全員",
-    date: "2026.12.01"
-  },
-  {
-    title: "クリスマススペシャル",
-    type: "special",
-    label: "スペシャル",
-    member: "とみたけ・あづ",
-    date: "2026.12.05"
-  },
-  {
-    title: "メンバーコラボ配信",
-    type: "other",
-    label: "関連配信",
-    member: "なぎ・ひびき",
-    date: "2026.12.08"
-  }
-];
+const SUPABASE_URL = "https://rodxbbsibwubrinhjsmt.supabase.co";
+const SUPABASE_KEY = "sb_publishable__-PIIPKcUyGf9yZ8zNM7pg_1Z1pZeGu";
 
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let videos = [];
 let selected = "all";
+
+const categoryTypes = {
+  "通常回": "regular",
+  "スペシャル": "special",
+  "関連配信": "other"
+};
+
+async function loadVideos() {
+  const list = document.getElementById("list");
+  list.innerHTML = '<div class="empty">読み込み中...</div>';
+
+  const { data, error } = await db
+    .from("streams")
+    .select(`
+      id,
+      title,
+      published_at,
+      category,
+      url,
+      stream_members (
+        members ( name )
+      )
+    `)
+    .order("published_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    list.innerHTML =
+      '<div class="empty">読み込みに失敗しました。設定を確認してください。</div>';
+    return;
+  }
+
+  videos = data.map(v => ({
+    title: v.title,
+    type: categoryTypes[v.category] || "other",
+    label: v.category,
+    member: (v.stream_members || [])
+      .map(s => s.members?.name)
+      .filter(Boolean)
+      .join("・") || "出演者未登録",
+    date: v.published_at || "日付未登録",
+    url: v.url
+  }));
+
+  render();
+}
 
 function render() {
   const word = document
@@ -209,6 +239,7 @@ function render() {
       <span class="tag">${v.label}</span>
       <h3>${v.title}</h3>
       <p>${v.date} · 出演：${v.member}</p>
+      ${v.url ? `<p><a href="${v.url}" target="_blank" rel="noopener">配信を見る ↗</a></p>` : ""}
     </div>
   `).join("");
 }
@@ -228,7 +259,7 @@ document.querySelectorAll("nav button").forEach(btn => {
 document.getElementById("search")
   .addEventListener("input", render);
 
-render();
+loadVideos();
 </script>
 
 </body>
