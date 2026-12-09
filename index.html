@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DD STATION</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #FFF8F0;
+  color: #333333;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+header {
+  background: white;
+  padding: 24px 20px;
+  border-bottom: 1px solid #F0E6DC;
+}
+
+.logo {
+  color: #F39A45;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #999;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 22px 18px 45px;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 25px 0 14px;
+}
+
+.search {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #EADCCF;
+  border-radius: 12px;
+  background: white;
+  font-size: 15px;
+  outline-color: #F39A45;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 17px 0 25px;
+  padding-bottom: 5px;
+}
+
+nav button {
+  border: 1px solid #EADCCF;
+  background: white;
+  color: #555;
+  border-radius: 30px;
+  padding: 10px 15px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+nav button.active {
+  background: #F39A45;
+  color: white;
+  border-color: #F39A45;
+}
+
+.card {
+  background: white;
+  border: 1px solid #F0E6DC;
+  border-radius: 15px;
+  padding: 17px;
+  margin: 12px 0;
+}
+
+.tag {
+  display: inline-block;
+  color: #C97829;
+  background: #FFF0DF;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin: 12px 0 7px;
+}
+
+.card p {
+  color: #999;
+  font-size: 12px;
+  margin: 0;
+}
+
+.empty {
+  text-align: center;
+  color: #999;
+  padding: 30px 10px;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  color: #AAA;
+  font-size: 11px;
+  padding: 25px;
+  background: white;
+  border-top: 1px solid #F0E6DC;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DD STATION</div>
+  <div class="subtitle">推しの出演情報を、もっと楽しく。</div>
+</header>
+
+<main>
+
+  <h2>配信を探す</h2>
+
+  <input
+    class="search"
+    id="search"
+    type="search"
+    placeholder="配信名・メンバー名で検索"
+  >
+
+  <nav>
+    <button class="active" data-type="all">すべて</button>
+    <button data-type="regular">通常回</button>
+    <button data-type="special">スペシャル</button>
+    <button data-type="other">関連配信</button>
+  </nav>
+
+  <h2>配信一覧</h2>
+  <div id="list"></div>
+
+</main>
+
+<footer>
+  DD STATION · FAN DATABASE
+</footer>
+
+<script>
+const videos = [
+  {
+    title: "DDのわちゃわちゃ配信",
+    type: "regular",
+    label: "通常回",
+    member: "メンバー全員",
+    date: "2026.12.01"
+  },
+  {
+    title: "クリスマススペシャル",
+    type: "special",
+    label: "スペシャル",
+    member: "とみたけ・あづ",
+    date: "2026.12.05"
+  },
+  {
+    title: "メンバーコラボ配信",
+    type: "other",
+    label: "関連配信",
+    member: "なぎ・ひびき",
+    date: "2026.12.08"
+  }
+];
+
+let selected = "all";
+
+function render() {
+  const word = document
+    .getElementById("search")
+    .value.toLowerCase();
+
+  const filtered = videos.filter(v =>
+    (selected === "all" || v.type === selected) &&
+    (v.title + v.member).toLowerCase().includes(word)
+  );
+
+  const list = document.getElementById("list");
+
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<div class="empty">該当する配信はありません。</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(v => `
+    <div class="card">
+      <span class="tag">${v.label}</span>
+      <h3>${v.title}</h3>
+      <p>${v.date} · 出演：${v.member}</p>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selected = btn.dataset.type;
+
+    document.querySelectorAll("nav button")
+      .forEach(b => b.classList.remove("active"));
+
+    btn.classList.add("active");
+    render();
+  });
+});
+
+document.getElementById("search")
+  .addEventListener("input", render);
+
+render();
+</script>
+
+</body>
+</html>
