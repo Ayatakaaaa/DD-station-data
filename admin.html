@@ -95,7 +95,7 @@ async function login() {
   });
 
   if (error) {
-    message.textContent = "ログインできませんでした。入力を確認してね。";
+    message.textContent = error.message
     return;
   }
 
